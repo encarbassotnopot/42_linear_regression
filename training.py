@@ -1,4 +1,5 @@
 import numpy as np
+import json
 RATE = 0.1
 ogdata = np.loadtxt("data.csv", delimiter=",", skiprows=1)
 maxKm = ogdata[:,0].max(axis=0)
@@ -14,8 +15,8 @@ def estimatePrice(mileage: float, theta0: float = 0, theta1: float = 0) -> float
     return theta0 + (theta1 * mileage)
 
 def r2_score(t0: float, t1: float) -> float:
-    y_pred = np.array([estimatePrice(km, t0, t1) for km in ogdata[:,0]])
-    y_true = np.array(ogdata[:,1])
+    y_pred = np.array([estimatePrice(km, t0, t1) for km in normKm])
+    y_true = np.array(normPrices)
     ss_res = np.sum((y_true - y_pred) ** 2)
     ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)
     return 1 - (ss_res / ss_tot)
@@ -41,5 +42,12 @@ def train(theta0: float = 0, theta1: float = 0) -> tuple[float, float]:
         theta0, theta1 = t0, t1
     theta1 = theta1 * priceRange / kmRange
     theta0 = theta0 * priceRange + minPrice - (theta1 * minKm)
-    return theta0, theta1
+    print("Theta0: ", theta0, "Theta1: ", theta1)
+    print("R2 score: ", r2_score(t0, t1))
+    weights = {'theta0': theta0, 'theta1': theta1}
+    with open('weights.json', 'w') as f:
+        json.dump(weights, f)
 
+
+if __name__ == "__main__":
+    train()

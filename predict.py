@@ -1,15 +1,19 @@
-from training import train, r2_score, estimatePrice
+from training import estimatePrice
+import json
 
 if __name__ == "__main__":
+    t0,t1 = 0,0
     try:
-        t0,t1=0,0
-        #kms = 150000#int(input("enter mileage: "))
-        #print("Estimated price before training: ", estimatePrice(kms))
-        t0, t1 = train(t0,t1)
+        with open('weights.json', 'r') as f:
+            data = json.load(f)
+            t0 = data['theta0']
+            t1 = data['theta1']
+    except FileNotFoundError:
+        print("Using default thetas")
+    try:
         print(t0, t1)
-        print("R2 score: ", r2_score(t0, t1))
-        for kms in range (150000, 50000, -10000):
-            print("Estimated price after training: ", estimatePrice(kms, t0, t1), kms)
+        kms = int(input("Enter mileage: "))
+        print("Estimated price: ", estimatePrice(kms, t0, t1))
     except(ValueError):
         print("Please, enter an integer.")
         exit(1)
